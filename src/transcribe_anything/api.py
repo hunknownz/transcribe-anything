@@ -196,7 +196,19 @@ def transcribe(
         Path to the output directory containing transcription files
     """
     # add the paths for any dependent tools that may rely on ffmpeg
-    static_ffmpeg.add_paths()
+    try:
+        add_paths = getattr(static_ffmpeg, "add_paths")
+    except AttributeError:
+        add_paths = None
+
+    if callable(add_paths):
+        add_paths()
+    else:
+        warnings.warn(
+            "static_ffmpeg.add_paths() not available; relying on system ffmpeg. "
+            "Install static-ffmpeg >=2.3 or ensure ffmpeg is on PATH.",
+            RuntimeWarning,
+        )
     if not os.path.isfile(url_or_file) and embed:
         raise NotImplementedError("Embedding is only supported for local files. " + "Please download the file first.")
     # cache = DiskLRUCache(CACHE_FILE, 16)
